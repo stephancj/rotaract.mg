@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getClubs, getClubBySlug } from '../../lib/pocketbase';
+import { getClubs, getClubBySlug, getLatestActivities, getUpcomingEvents } from '../../lib/pocketbase';
 import type { Club } from '../../data/clubs';
 
 export async function getStaticPaths() {
@@ -20,6 +20,9 @@ if (!club) {
 const clubs = await getClubs();
 const siblings = clubs.filter((c) => c.slug !== club.slug && c.city === club.city).slice(0, 3);
 const others = (siblings.length ? siblings : clubs.filter((c) => c.slug !== club.slug)).slice(0, 3);
+const [upcoming, latest] = await Promise.all([getUpcomingEvents(100), getLatestActivities(100)]);
+const activities = [...upcoming, ...latest].filter((item) => item.clubNames.includes(club.name)).slice(0, 4);
+const formatDate = (date: string) => date ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)) : 'Date à confirmer';
 
 const logo = 'https://rotaplast.rotary.mg/assets/rotaract-madagasikara-logo.png';
 const title = `${club.name} — Club Rotaract à ${club.city} | Rotaract Madagascar`;
@@ -54,6 +57,7 @@ const description = club.description?.trim()
           {club.email
             ? <a class="button primary" href={`mailto:${club.email}`}>Écrire au club <span aria-hidden="true">→</span></a>
             : <a class="button primary" href={`/contact/?objet=rejoindre&club=${encodeURIComponent(club.name)}`}>Demander le contact <span aria-hidden="true">→</span></a>}
+          {club.website && <a class="button ghost" href={club.website} target="_blank" rel="noopener noreferrer">{club.websiteLabel || 'Site du club'} <span aria-hidden="true">↗</span></a>}
           <a class="button ghost" href="/#clubs">Voir tous les clubs</a>
         </div>
       </div>
@@ -69,13 +73,23 @@ const description = club.description?.trim()
           <div><dt>Coordonnées vérifiées</dt><dd>{club.verifiedAt}</dd></div>
         </dl>
         <p class="notice">Les lieux et horaires peuvent évoluer : contactez le club avant votre première visite.</p>
-        <div class="fact-links">
-          {club.website && <a href={club.website} target="_blank" rel="noreferrer">{club.websiteLabel || 'Site du club'} <span aria-hidden="true">↗</span></a>}
+        {(club.facebook?.trim() || club.instagram?.trim()) && <div class="fact-links">
           {club.facebook?.trim() && <a href={club.facebook} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true">↗</span></a>}
           {club.instagram?.trim() && <a href={club.instagram} target="_blank" rel="noreferrer">Instagram <span aria-hidden="true">↗</span></a>}
-        </div>
+        </div>}
       </aside>
     </section>
+
+    {activities.length > 0 && <section class="activities" aria-labelledby="activities-title">
+      <header><div><p class="section-label">LA VIE DU CLUB</p><h2 id="activities-title">Actions & rendez-vous</h2></div><a href="/#agenda">Toute l’actualité →</a></header>
+      <div class="activity-grid">{activities.map((item) => <article class="activity-card">
+        <p class="activity-meta">{item.kind === 'event' ? 'Événement' : 'Action'} · {formatDate(item.date)}</p>
+        <h3>{item.title}</h3>
+        {item.lieu && <p class="activity-place">{item.lieu}</p>}
+        {item.description && <p>{item.description}</p>}
+        {item.href && <a href={item.href} target="_blank" rel="noopener noreferrer">En savoir plus ↗</a>}
+      </article>)}</div>
+    </section>}
 
     <section class="steps" aria-label="Prochaines étapes">
       <ol data-reveal-group>
@@ -138,6 +152,16 @@ const description = club.description?.trim()
   .notice{margin:1.25rem 0 0;font-size:.85rem;line-height:1.55;color:var(--muted)}
   .fact-links{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1.25rem}
   .fact-links a{color:var(--cranberry);font-weight:800;font-size:.88rem;text-decoration:none}
+  .activities{padding:clamp(3rem,6vw,5rem) clamp(1.35rem,8vw,8rem) 0}
+  .activities header{display:flex;justify-content:space-between;align-items:end;gap:1rem;padding-bottom:1rem;border-bottom:2px solid var(--blue)}
+  .section-label,.activity-meta{margin:0 0 .6rem;color:var(--cranberry);font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .activities h2{margin:0;color:var(--blue);font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.04em}
+  .activities header a,.activity-card a{color:var(--cranberry);font-weight:800;text-decoration:none}
+  .activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
+  .activity-card{background:var(--paper);padding:1.5rem;overflow-wrap:anywhere}
+  .activity-card h3{margin:.5rem 0;color:var(--blue);font-size:1.25rem}
+  .activity-card p:not(.activity-meta){line-height:1.55}
+  .activity-place{font-weight:700}
   .steps{padding:clamp(3rem,6vw,5rem) clamp(1.35rem,8vw,8rem)}
   .steps ol{margin:0;padding:0;border-top:2px solid var(--blue);list-style:none}
   .steps li{display:grid;grid-template-columns:3rem 1fr;gap:1.25rem;padding:1.5rem 0;border-bottom:1px solid var(--line)}
@@ -159,5 +183,5 @@ const description = club.description?.trim()
   .site-footer p{margin:.9rem 0 0;color:var(--gold);font-weight:800}
   .site-footer a{color:var(--paper);font-weight:800;text-decoration:none}
   @media(max-width:900px){.club-hero{grid-template-columns:1fr}.sibling-grid{grid-template-columns:1fr}}
-  @media(max-width:800px){.site-header{grid-template-columns:auto auto}.site-header nav{display:none}.site-footer{align-items:start;flex-direction:column}}
+  @media(max-width:800px){.site-header{grid-template-columns:auto auto}.site-header nav{display:none}.site-footer{align-items:start;flex-direction:column}.activity-grid{grid-template-columns:1fr}.activities header{align-items:start;flex-direction:column}}
 </style>

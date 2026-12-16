@@ -53,6 +53,7 @@ export function sortClubsAz<T extends { name: string }>(clubs: T[]): T[] {
 
 /** Normalise un enregistrement PocketBase vers le type `Club` utilisé par les pages. */
 export function normalizePbClub(record: PbClubRecord): Club {
+  const fallback = fallbackClubs.find((club) => club.slug === record.slug);
   return {
     slug: record.slug,
     name: String(record.name ?? ''),
@@ -61,8 +62,8 @@ export function normalizePbClub(record: PbClubRecord): Club {
     meeting: String(record.meeting ?? 'À confirmer'),
     email: String(record.email ?? ''),
     phone: String(record.phone ?? ''),
-    website: publicLink(record.website),
-    websiteLabel: String(record.websiteLabel ?? record.website_label ?? ''),
+    website: publicLink(String(record.website ?? '').trim() || fallback?.website),
+    websiteLabel: String(record.websiteLabel || record.website_label || fallback?.websiteLabel || ''),
     facebook: String(record.facebook ?? ''),
     instagram: String(record.instagram ?? ''),
     description: String(record.description ?? ''),
