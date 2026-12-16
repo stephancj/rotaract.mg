@@ -153,9 +153,9 @@ const rotaractMadagasikaraLogo = 'https://rotaplast.rotary.mg/assets/rotaract-ma
       <div class="collective-layout">
         <div class="shared-actions" data-reveal-group>
           <div class="shared-title"><h3>Actions et événements phares</h3><span>{collectiveActions.length} initiative{collectiveActions.length > 1 ? 's' : ''}</span></div>
-          {collectiveActions.map((action, index) => (
-            <article class:list={['shared-action', { featured: index === 0 }]} data-reveal>
-              {index === 0 && action.image && <img src={action.image} alt={action.imageAlt || action.title} loading="lazy" />}
+          {collectiveActions.map((action) => (
+            <article class:list={['shared-action', { featured: !!action.image }]} data-reveal>
+              {action.image && <img src={action.image} alt={action.imageAlt || action.title} loading="lazy" />}
               <div class="shared-action-copy">
                 <div class="shared-action-meta"><span>{action.category}</span><span>{action.meta}</span></div>
                 <h4>{action.title}</h4><p>{action.description}</p>
