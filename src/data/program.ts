@@ -26,7 +26,7 @@ export const fallbackActions: CollectiveAction[] = [
   { category: 'Santé · End Polio Now', title: 'Agir contre la polio', description: 'Vaccination, sensibilisation des familles et Urban Trail réunissent les clubs autour d’un même objectif : en finir avec la poliomyélite.', meta: 'Vaccination · Urban Trail', href: 'https://www.endpolio.org/fr' },
   { category: 'Leadership · District 9220', title: 'RYLA', description: 'Un séminaire commun pour renforcer le leadership, transmettre des compétences et créer des liens entre jeunes engagés du District.', meta: 'Rendez-vous annuel', href: 'https://gouverneurdistrict9220.org/' },
   { category: 'Environnement · Interclubs', title: 'Reboisement', description: 'Des journées communes pour planter des arbres, restaurer les paysages et sensibiliser les communautés à la protection de leur environnement.', meta: 'Mobilisation sur le terrain', href: 'https://www.rotaractamontana.org/actions' },
-  { category: 'Environnement · Interclubs', title: 'World Cleanup Day', description: 'Des Rotaractiens réunis au Rova d’Ilafy pour agir ensemble en faveur de leur environnement.', meta: 'Amontana · Tsinjo', href: 'https://www.rotaractamontana.org/actions' },
+  { category: 'Environnement · Mobilisation collective', title: 'World Cleanup Day', description: 'Un mouvement mondial qui rassemble les clubs, les bénévoles et les communautés autour d’actions de nettoyage et de protection de l’environnement.', meta: 'Ouvert à toutes et à tous', href: 'https://www.worldcleanupday.org/' },
 ];
 
 export const fallbackEvents: NetworkEvent[] = [
