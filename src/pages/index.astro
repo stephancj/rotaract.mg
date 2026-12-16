@@ -69,7 +69,7 @@ const rotaractMadagasikaraLogo = 'https://rotaplast.rotary.mg/assets/rotaract-ma
         </ul>
       </div>
       <figure class="hero-visual" data-hero="clip" style="--hd:.2s">
-        <img class="kenburns" data-parallax="0.06" src="https://www.rotaractamontana.org/_next/image?q=82&amp;url=https%3A%2F%2Frtc-amontana.pockethost.io%2Fapi%2Ffiles%2Fh0wsjdz57emczo6%2Fskoguofvhtlvklo%2Fwcd_lyuj_qz9_gq_i_kRKxTaI7Ve.jpg&amp;w=1080" alt="Rotaractiens d’Amontana et de Tsinjo réunis pour une action environnementale au Rova d’Ilafy" />
+        <img class="kenburns" data-parallax="0.06" src="https://rtc-amontana.pockethost.io/api/files/h0wsjdz57emczo6/skoguofvhtlvklo/wcd_lyuj_qz9_gq_i_kRKxTaI7Ve.jpg" alt="Rotaractiens d’Amontana et de Tsinjo réunis pour une action environnementale au Rova d’Ilafy" />
         <figcaption><span>Des clubs en mouvement</span><strong>Agir ensemble, localement.</strong><a href="#clubs">Rencontrer un club →</a></figcaption>
       </figure>
     </section>
@@ -159,7 +159,7 @@ const rotaractMadagasikaraLogo = 'https://rotaplast.rotary.mg/assets/rotaract-ma
               <div class="shared-action-copy">
                 <div class="shared-action-meta"><span>{action.category}</span><span>{action.meta}</span></div>
                 <h4>{action.title}</h4><p>{action.description}</p>
-                <a href={action.href} target={action.href.startsWith('http') ? '_blank' : undefined} rel={action.href.startsWith('http') ? 'noreferrer' : undefined}>Découvrir <span aria-hidden="true">→</span></a>
+                {action.href && <a href={action.href} target={action.href.startsWith('http') ? '_blank' : undefined} rel={action.href.startsWith('http') ? 'noreferrer' : undefined}>Découvrir <span aria-hidden="true">→</span></a>}
               </div>
             </article>
           ))}

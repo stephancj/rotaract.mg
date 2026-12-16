@@ -11,6 +11,15 @@ export const RMG_CLUBS_COLLECTION = 'rmg_clubs';
 export const RMG_ACTIONS_COLLECTION = 'rmg_actions';
 export const RMG_EVENTS_COLLECTION = 'rmg_events';
 
+function publicLink(value: unknown): string {
+  const link = String(value ?? '');
+  try {
+    const host = new URL(link).hostname.toLowerCase();
+    if (host === 'rotaractamontana.org' || host.endsWith('.rotaractamontana.org')) return '';
+  } catch { /* Relative links are retained. */ }
+  return link;
+}
+
 type PbListResponse<T> = {
   items: T[];
   totalItems: number;
@@ -52,7 +61,7 @@ export function normalizePbClub(record: PbClubRecord): Club {
     meeting: String(record.meeting ?? 'À confirmer'),
     email: String(record.email ?? ''),
     phone: String(record.phone ?? ''),
-    website: String(record.website ?? ''),
+    website: publicLink(record.website),
     websiteLabel: String(record.websiteLabel ?? record.website_label ?? ''),
     facebook: String(record.facebook ?? ''),
     instagram: String(record.instagram ?? ''),
@@ -160,7 +169,7 @@ function normalizeActivity(kind: ClubActivity['kind']) {
       description: String(record.description ?? ''),
       date: String(record.date ?? '').slice(0, 10),
       lieu: String(record.lieu ?? ''),
-      href: String(record.href ?? ''),
+      href: publicLink(record.href),
       image: String(record.image ?? ''),
       imageAlt: String(record.image_alt ?? ''),
       clubNames: names,
